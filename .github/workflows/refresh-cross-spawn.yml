@@ -1,0 +1,46 @@
+name: Refresh cross-spawn security lockfile
+on:
+  push:
+    branches:
+      - security/cross-spawn-7.1.2-20261201
+permissions:
+  contents: write
+concurrency:
+  group: cross-spawn-lock-refresh
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42a0a3e9c9d9a1b3c0b0b7a6a3f6d1c1e8f3
+        with:
+          ref: security/cross-spawn-7.1.2-20261201
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24.22.3
+          cache: npm
+      - name: Apply cross-spawn override and regenerate lockfile
+        run: |
+          node --input-type=module -e "import fs from 'node:fs'; const p=JSON.parse(fs.readFileSync('package.json','utf8')); p.overrides ??= {}; p.overrides['cross-spawn']='7.1.2'; fs.writeFileSync('package.json', JSON.stringify(p,null,2)+'\\n');"
+          npm update cross-spawn --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install from the regenerated lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify dependency tree and audit
+        run: |
+          npm ls cross-spawn --all
+          node --input-type=module -e "import fs from 'node:fs'; const l=JSON.parse(fs.readFileSync('package-lock.json','utf8')); const bad=Object.entries(l.packages||{}).filter(([k,v])=>k.endsWith('node_modules/cross-spawn')&&v.version!=='7.1.2'); if(bad.length){console.error(bad);process.exit(1)}; if(!Object.keys(l.packages||{}).some(k=>k.endsWith('node_modules/cross-spawn'))){throw new Error('cross-spawn not found in lockfile')}"
+          npm audit --audit-level=high
+      - name: Run project checks
+        run: |
+          npm run lint --if-present
+          npm run typecheck --if-present
+          npm test --if-present
+          npm run build --if-present
+      - name: Commit regenerated manifests
+        run: |
+          rm .github/workflows/refresh-cross-spawn.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "fix(deps): update cross-spawn to 7.1.2"
+          git push origin security/cross-spawn-7.1.2-20261201
