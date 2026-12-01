@@ -36,6 +36,16 @@ def ambiente_isolado(monkeypatch):
 # 1. Verificação de URL
 # ---------------------------------------------------------------------------
 
+def test_oversized_json_body_is_rejected_before_url_validation():
+    payload = b'{"url":"' + b"a" * (64 * 1024) + b'"}'
+    resp = client.post(
+        "/api/scan/url",
+        content=payload,
+        headers={"content-type": "application/json"},
+    )
+    assert resp.status_code == 413
+
+
 def test_url_scan_valid():
     resp = client.post("/api/scan/url", json={"url": "https://example.com"})
     assert resp.status_code == 200, resp.text

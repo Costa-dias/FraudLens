@@ -406,7 +406,7 @@ def calculate_verdict(score: int, google_hit: bool) -> tuple[Literal["SAFE", "SU
 # API Initialization & Routes
 # --------------------------------------------------------------------------
 
-app = FastAPI(title="FraudLens API", version="1.3.0")
+app = FastAPI(title="FraudLens API", version="1.3.0", max_body_size=64 * 1024)
 
 app.add_middleware(
     CORSMiddleware,
