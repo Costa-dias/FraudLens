@@ -1,0 +1,35 @@
+name: Refresh FraudLens FastAPI lock
+on:
+  push:
+    branches:
+      - security/fastapi-body-limit-20261201
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: security/fastapi-body-limit-20261201
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12.16'
+      - name: Compile locked Python dependencies
+        run: |
+          python -m pip install --upgrade pip pip-tools pip-audit pytest
+          pip-compile --resolver=backtracking requirements.in
+      - name: Install, audit and test
+        run: |
+          python -m pip install -r requirements.txt
+          pip-audit -r requirements.txt
+          python -m compileall -q server
+          python -m pytest server/test_api.py -q
+      - name: Commit regenerated requirements and API limits
+        run: |
+          rm .github/workflows/refresh-fastapi.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add requirements.in requirements.txt server/main.py server/test_api.py
+          git commit -m "security(api): update FastAPI and enforce request body limit"
+          git push origin security/fastapi-body-limit-20261201
