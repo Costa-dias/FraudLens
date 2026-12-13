@@ -1,0 +1,32 @@
+name: One-time Vite lockfile refresh
+on:
+  push:
+    branches:
+      - 'dependabot/npm_and_yarn/vite-8.4.1'
+    paths:
+      - '.github/workflows/one-time-vite-lock-refresh.yml'
+      - 'package.json'
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+      - name: Regenerate npm lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Commit regenerated lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already current"
+            exit 0
+          fi
+          git commit -m "chore: regenerate lockfile for Vite 8"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
