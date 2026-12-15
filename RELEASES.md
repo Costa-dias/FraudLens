@@ -1,3 +1,7 @@
+## Manutenção de dependências — 14/12/2026
+
+FastAPI atualizado de 0.166.0 para 0.167.0 em `requirements.in` e no lockfile `requirements.txt`, por atualização automatizada. Manutenção do backend; não altera a versão funcional 1.5.1, os fluxos de análise ou o contrato da API.
+
 ## 1.5.1 — 07/11/2026
 
 - Layout de tela inteira com superfícies de vidro e conteúdo centralizado.
