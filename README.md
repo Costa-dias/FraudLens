@@ -1,6 +1,6 @@
 # FraudLens — segurança antes do clique
 
-**Versão 1.5.1 · atualizado em 07/11/2026**
+**Versão 1.5.1 · documentação revisada em 22/12/2026**
 
 ## Recursos da versão atual
 
@@ -74,3 +74,8 @@ Frontend e API precisam ser atualizados juntos para o novo estado INCONCLUSIVE e
 
 
 [Relatório detalhado da manutenção](docs/ATUALIZACOES_2026-10-30.md).
+
+
+## Manutenção de segurança — 21/12/2026
+
+Foram publicados cabeçalhos básicos de segurança nas respostas HTTP. O deploy do site estático no Render foi concluído com status `live` em 21/12/2026. A API possui ciclo de publicação separado; não confundir a atualização do site com uma nova versão funcional da API.
