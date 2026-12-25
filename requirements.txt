@@ -49,7 +49,7 @@ python-dotenv==1.2.4
     # via uvicorn
 pyyaml==6.0.3
     # via uvicorn
-starlette==1.11.1
+starlette==1.11.2
     # via
     #   -r requirements.in
     #   fastapi
