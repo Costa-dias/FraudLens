@@ -1,6 +1,6 @@
 # Direct runtime dependencies; requirements.txt is generated with pip-compile.
 fastapi==0.167.0
-starlette==1.11.1
+starlette==1.11.2
 uvicorn[standard]==0.56.0
 httpx==0.29.0
 pydantic==2.14.4
