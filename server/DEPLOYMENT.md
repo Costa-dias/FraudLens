@@ -14,3 +14,5 @@ Current runtime pins:
 - FastAPI: `0.168.4`
 - Starlette: `1.11.2`
 - Uvicorn: `0.58.0`
+
+Last verified: 2026-12-25. The current runtime dependency set is deployed from the repository-root requirements manifest.
