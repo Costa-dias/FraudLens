@@ -38,8 +38,10 @@
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.30"
     },
-    "cross-spawn": "7.1.2"
+    "cross-spawn": "7.1.2",
+    "@isaacs/nonrecursive-glob-match": "1.1.14",
+    "js-yaml": "4.3.3"
   }
 }
